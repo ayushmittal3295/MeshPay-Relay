@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MeshPay Relay — Advanced Demo</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #07010f;
+            --panel: rgba(12, 8, 30, 0.88);
+            --panel-strong: #0b0620;
+            --border: rgba(255,255,255,0.06);
+            --text: #f6f8ff;
+            --muted: #b8c3e6;
+            --accent: #7b61ff; /* vibrant violet */
+            --accent-strong: #00f5d4; /* neon teal */
+            --success: #2be7a6;
+            --warning: #ffd66b;
+            --danger: #ff6b8a;
+            --surface: rgba(255,255,255,0.03);
+            --radius: 24px;
+            --shadow: 0 30px 100px rgba(9,6,25,0.55);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: radial-gradient(600px 400px at 10% 10%, rgba(123,97,255,0.18), transparent 20%),
+                       radial-gradient(500px 350px at 85% 15%, rgba(0,245,212,0.12), transparent 18%),
+                       linear-gradient(180deg, #040014 0%, #07010f 45%, #050312 100%);
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(123,97,255,0.12), rgba(0,245,212,0.08) 50%),
+                        radial-gradient(circle at 28% 18%, rgba(123,97,255,0.16), transparent 10%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .page {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 28px 24px 42px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+            padding: 22px 28px;
+            border-radius: var(--radius);
+            background: linear-gradient(90deg, rgba(123,97,255,0.06), rgba(0,245,212,0.03));
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .brand {
+            display: grid;
+            gap: 8px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: clamp(1.9rem, 2.5vw, 2.8rem);
+            letter-spacing: -0.05em;
+            color: #ffffff;
+        }
+
+        .brand p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.98rem;
+            max-width: 44rem;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.72rem 1rem;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(123,97,255,0.12), rgba(0,245,212,0.06));
+            color: #fff;
+            border: 1px solid rgba(123,97,255,0.14);
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            margin-top: 28px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .panel p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 18px;
+        }
+
+        .metric strong {
+            font-size: 2.2rem;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .metric span {
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(13,23,34,0.95), rgba(3,13,22,0.96));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 26px;
+            padding: 26px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.18);
+        }
+
+        .card h2 {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 18px;
+            font-size: 1.15rem;
+            letter-spacing: -0.03em;
+            color: #f8fcff;
+        }
+
+        .card .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .card .section-header .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            display: grid;
+            gap: 20px;
+            margin-top: 22px;
+            padding: 28px;
+        }
+
+        .workflow-step {
+            display: grid;
+            gap: 16px;
+            padding: 18px 18px 14px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .workflow-step strong {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .workflow-step .step-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(79,196,255,0.18);
+            color: var(--accent-strong);
+            font-weight: 700;
+        }
+
+        .workflow-step .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .workflow-step .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+            gap: 12px;
+            align-items: center;
+        }
+
+        label {
+            font-size: 0.93rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        select, input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text);
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 0.96rem;
+            outline: none;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        select:focus, input:focus {
+            border-color: rgba(79,196,255,0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 3px rgba(79,196,255,0.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 18px;
+            padding: 14px 20px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 38px rgba(0,0,0,0.22);
+        }
+
+        button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); box-shadow: 0 12px 36px rgba(123,97,255,0.18); }
+        button.secondary { background: linear-gradient(135deg, rgba(123,97,255,0.14), rgba(11,6,32,0.6)); }
+        button.danger { background: linear-gradient(135deg, #ff6b8a, #e03e3e); }
+
+        .device-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .device-card {
+            display: grid;
+            gap: 10px;
+            padding: 18px 18px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .device-card .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(79,196,255,0.12);
+            color: var(--accent-strong);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .device-card.bridge { border-color: rgba(36,209,139,0.3); }
+        .device-card.offline { opacity: 0.86; }
+
+        .device-card .chip {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip span {
+            background: rgba(9,18,29,0.85);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: #bfd5ee;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 580px;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: var(--text);
+        }
+
+        th {
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        td { vertical-align: middle; }
+        tbody tr:hover { background: rgba(255,255,255,0.04); }
+
+        .status-SETTLED { color: var(--success); font-weight: 700; }
+        .status-REJECTED, .status-INVALID { color: var(--danger); font-weight: 700; }
+        .status-DUPLICATE_DROPPED { color: var(--warning); font-weight: 700; }
+
+        .log-shell {
+            max-height: 340px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.95rem;
+            color: #cde7ff;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .footer strong { color: #fff; }
+
+        @media (max-width: 1040px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topbar, .card, .controls { padding: 20px; }
+            .workflow-step { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="topbar">
+        <div class="brand">
+            <h1>MeshPay Relay</h1>
+            <p>Professional live demo for mesh-based offline payments. Monitor device state, packet gossip, bridge uploads, and transaction settlement in one advanced dashboard.</p>
+        </div>
+        <div class="badge-pill">Status: Ready for demo</div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="panel">
+            <h2>Network overview</h2>
+            <p>Track the current mesh environment, device availability, and packet delivery readiness.</p>
+            <div class="metric">
+                <strong id="totalDevices">0</strong>
+                <span>Active devices</span>
+            </div>
+            <div class="metric">
+                <strong id="activeBridges">0</strong>
+                <span>Bridge nodes online</span>
+            </div>
+        </div>
+        <div class="panel">
+            <h2>Transaction health</h2>
+            <p>Observe transaction throughput, settlement progress, and packet queue depth.</p>
+            <div class="metric">
+                <strong id="pendingPackets">0</strong>
+                <span>Packets in mesh</span>
+            </div>
+            <div class="metric">
+                <strong id="totalTransactions">0</strong>
+                <span>Ledger entries</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="section-header">
+                <h2>Operational controls</h2>
+                <span class="subtitle">Simulate sender behavior, gossip rounds, and bridge uploads.</span>
+            </div>
+            <div class="controls">
+                <div class="workflow-step">
+                    <div>
+                        <strong><span class="step-label">1</span> Compose payment</strong>
+                        <p>Prepare a demo transfer with a sender, recipient, amount, and PIN code.</p>
+                    </div>
+                    <div class="form-row">
+                        <label>
+                            From
+                            <select id="senderVpa">
+                                <option>alice@demo</option>
+                                <option>bob@demo</option>
+                                <option>carol@demo</option>
+                            </select>
+                        </label>
+                        <label>
+                            To
+                            <select id="receiverVpa">
+                                <option>bob@demo</option>
+                                <option>carol@demo</option>
+                                <option>alice@demo</option>
+                                <option>dave@demo</option>
+                            </select>
+                        </label>
+                        <label>
+                            Amount
+                            <input type="number" id="amount" value="500" min="1" step="10">
+                        </label>
+                        <label>
+                            PIN
+                            <input type="password" id="pin" value="1234" maxlength="4">
+                        </label>
+                    </div>
+                    <div class="controls-row">
+                        <button class="primary" onclick="sendPacket()">Inject packet</button>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div>
+                        <strong><span class="step-label">2</span> Gossip round</strong>
+                        <p>Advance packets through the mesh by simulating device-to-device propagation.</p>
+                    </div>
+                    <div class="controls-row">
+                        <button class="secondary" onclick="gossip()">Run gossip</button>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div>
+                        <strong><span class="step-label">3</span> Bridge upload</strong>
+                        <p>Force bridge devices to upload batches to the backend and demonstrate idempotent handling.</p>
+                    </div>
+                    <div class="controls-row">
+                        <button class="secondary" onclick="flushBridges()">Upload bridges</button>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div>
+                        <strong><span class="step-label">⚠</span> Reset environment</strong>
+                        <p>Clear the mesh state and idempotency cache, then restart the demo cleanly.</p>
+                    </div>
+                    <div class="controls-row">
+                        <button class="danger" onclick="resetMesh()">Reset mesh & cache</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-header">
+                <h2>Mesh status</h2>
+                <span class="subtitle">Device summaries, packet counts, and bridge availability.</span>
+            </div>
+            <div id="devices" class="device-list"></div>
+            <p class="small" id="cacheInfo" style="margin-top: 18px;"></p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 22px;">
+        <div class="section-header">
+            <h2>Account balances</h2>
+            <span class="subtitle">Live balances for each demo wallet while packets move through the mesh.</span>
+        </div>
+        <div style="overflow-x: auto; margin-top: 18px;">
+            <table id="accounts-table">
+                <thead><tr><th>VPA</th><th>Holder</th><th>Balance</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 22px;">
+        <div class="section-header">
+            <h2>Transaction ledger</h2>
+            <span class="subtitle">Detailed record of every packet and settlement attempt.</span>
+        </div>
+        <div style="overflow-x: auto; margin-top: 18px;">
+            <table id="tx-table">
+                <thead><tr>
+                    <th>ID</th><th>From</th><th>To</th><th>Amount</th>
+                    <th>Status</th><th>Bridge</th><th>Hops</th><th>Settled</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 22px;">
+        <div class="section-header">
+            <h2>Activity log</h2>
+            <span class="subtitle">System events and backend operations in real time.</span>
+        </div>
+        <div id="log" class="log-shell"></div>
+    </div>
+
+    <div class="footer">
+        <span>Auto-refresh every 3 seconds</span>
+        <span><strong>Last updated:</strong> <span id="lastUpdated">–</span></span>
+    </div>
+</div>
+
+<script>
+function log(msg) {
+    const el = document.getElementById('log');
+    const timestamp = new Date().toLocaleTimeString();
+    el.textContent = `[${timestamp}] ${msg}\n${el.textContent}`;
+}
+
+function updateSummary(metrics) {
+    document.getElementById('totalDevices').textContent = metrics.totalDevices;
+    document.getElementById('activeBridges').textContent = metrics.activeBridges;
+    document.getElementById('pendingPackets').textContent = metrics.pendingPackets;
+    document.getElementById('totalTransactions').textContent = metrics.totalTransactions;
+}
+
+function updateLastUpdated() {
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+}
+
+async function refresh() {
+    const [mesh, accounts, txs] = await Promise.all([
+        fetch('/api/mesh/state').then(r => r.json()),
+        fetch('/api/accounts').then(r => r.json()),
+        fetch('/api/transactions').then(r => r.json())
+    ]);
+
+    const devicesDiv = document.getElementById('devices');
+    devicesDiv.innerHTML = mesh.devices.map(device => `
+        <div class="device-card ${device.hasInternet ? 'bridge' : 'offline'}">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <strong>${device.deviceId}</strong>
+                <span class="status">${device.hasInternet ? '🌐 Bridge online' : '🚫 Offline'}</span>
+            </div>
+            <div class="chip">
+                <span>${device.packetCount} packet(s)</span>
+                <span>${device.packetIds.length ? device.packetIds.length + ' IDs' : 'No packets'}</span>
+            </div>
+            <div class="chip">
+                ${device.packetIds.map(id => `<span>${id}</span>`).join('')}
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('cacheInfo').textContent = `Idempotency cache size: ${mesh.idempotencyCacheSize}`;
+
+    document.querySelector('#accounts-table tbody').innerHTML = accounts.map(account => `
+        <tr>
+            <td>${account.vpa}</td>
+            <td>${account.holderName}</td>
+            <td class="balance">₹${parseFloat(account.balance).toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    document.querySelector('#tx-table tbody').innerHTML = txs.map(transaction => `
+        <tr>
+            <td>${transaction.id}</td>
+            <td>${transaction.senderVpa}</td>
+            <td>${transaction.receiverVpa}</td>
+            <td class="balance">₹${parseFloat(transaction.amount).toFixed(2)}</td>
+            <td class="status-${transaction.status}">${transaction.status}</td>
+            <td>${transaction.bridgeNodeId || '-'}</td>
+            <td>${transaction.hopCount}</td>
+            <td class="small">${new Date(transaction.settledAt).toLocaleTimeString()}</td>
+        </tr>
+    `).join('');
+
+    const metrics = {
+        totalDevices: mesh.devices.length,
+        activeBridges: mesh.devices.filter(device => device.hasInternet).length,
+        pendingPackets: mesh.devices.reduce((sum, device) => sum + device.packetCount, 0),
+        totalTransactions: txs.length
+    };
+    updateSummary(metrics);
+    updateLastUpdated();
+}
+
+async function sendPacket() {
+    const body = {
+        senderVpa: document.getElementById('senderVpa').value,
+        receiverVpa: document.getElementById('receiverVpa').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        pin: document.getElementById('pin').value,
+        ttl: 5,
+        startDevice: 'phone-alice'
+    };
+    const response = await fetch('/api/demo/send', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    log(`📤 Packet ${result.packetId?.substring(0, 8) || 'unknown'} injected (TTL ${result.ttl})`);
+    if (result.ciphertextPreview) {
+        log(`   ciphertext: ${result.ciphertextPreview}`);
+    }
+    await refresh();
+}
+
+async function gossip() {
+    const result = await fetch('/api/mesh/gossip', {method: 'POST'}).then(r => r.json());
+    log(`🔄 Gossip round complete: ${result.transfers} transfer(s)`);
+    if (result.deviceCounts) {
+        log(`   device counts: ${JSON.stringify(result.deviceCounts)}`);
+    }
+    await refresh();
+}
+
+async function flushBridges() {
+    const result = await fetch('/api/mesh/flush', {method: 'POST'}).then(r => r.json());
+    log(`📡 Bridge uploads performed: ${result.uploadsAttempted}`);
+    result.results.forEach(entry => {
+        log(`   ${entry.bridgeNode}: packet ${entry.packetId} → ${entry.outcome}${entry.reason ? ` (${entry.reason})` : ''}`);
+    });
+    await refresh();
+}
+
+async function resetMesh() {
+    await fetch('/api/mesh/reset', {method: 'POST'});
+    log('🗑 Mesh state and idempotency cache reset');
+    await refresh();
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+<script>
+(function(){
+  // Inject lightweight enhancement styles
+  const css = `
+    .ui-search-input{ padding:8px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); color:var(--text); outline:none}
+    .toast{ position:fixed; right:18px; bottom:18px; background:linear-gradient(90deg, rgba(0,0,0,0.6), rgba(255,255,255,0.02)); color:var(--text); padding:12px 16px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.3); z-index:10000; opacity:0; transform:translateY(8px); transition:all .28s ease; }
+    .toast.show{opacity:1; transform:translateY(0)}
+    .copyable{ cursor:pointer; opacity:0.95; transition:transform .12s ease; }
+    .copyable:hover{ transform:translateY(-2px); }
+    .pagination{ display:flex; gap:8px; align-items:center; justify-content:center; padding:12px 0; }
+    .pagination button{ padding:8px 10px; border-radius:8px; border:none; background:rgba(255,255,255,0.03); color:var(--text); cursor:pointer; }
+    .tx-controls{ display:flex; align-items:center; gap:10px }
+    @media (max-width:720px){ .ui-search-input{ min-width:140px }}
+  `;
+  const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+
+  // Toast utility
+  const toastEl = document.createElement('div'); toastEl.className='toast'; document.body.appendChild(toastEl);
+  let toastTimer;
+  window.toast = function(msg, ms=2200){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'), ms); }
+
+  // Enhance existing log to also show a toast for key actions
+  if(window.log){ const origLog = window.log; window.log = function(msg){ try{ origLog(msg); }catch(e){} if(msg && (msg.startsWith('📤')||msg.startsWith('🔄')||msg.startsWith('📡')||msg.startsWith('🗑'))) toast(msg.split(':')[0]); }; }
+
+  // Insert search/export controls into the Transaction ledger header
+  function ensureTxControls(){
+    const headers = Array.from(document.querySelectorAll('.card .section-header'));
+    const txHeader = headers.find(h=>h.querySelector('h2')&&h.querySelector('h2').textContent.includes('Transaction ledger'));
+    if(!txHeader) return;
+    if(txHeader.querySelector('.tx-controls')) return;
+    const controls = document.createElement('div'); controls.className='tx-controls';
+    const input = document.createElement('input'); input.placeholder='Search transactions (id, from, to)'; input.className='ui-search-input'; input.style.minWidth='220px';
+    const exportBtn = document.createElement('button'); exportBtn.className='secondary'; exportBtn.textContent='Export CSV';
+    controls.appendChild(input); controls.appendChild(exportBtn);
+    txHeader.appendChild(controls);
+
+    input.addEventListener('input', ()=>{ window.applyTxFilter(input.value); });
+    exportBtn.addEventListener('click', ()=>{ window.exportTxCSV(); toast('Export started'); });
+  }
+
+  // Filtering logic
+  window.applyTxFilter = function(q=''){ const rows = Array.from(document.querySelectorAll('#tx-table tbody tr')); q = (q||'').trim().toLowerCase(); rows.forEach(r=>{ const text = r.textContent.toLowerCase(); r.style.display = q && !text.includes(q)?'none':''; }); window.currentPage=1; renderPagination(); }
+
+  // Export CSV
+  window.exportTxCSV = function(){
+    const rows = Array.from(document.querySelectorAll('#tx-table tbody tr')).filter(r=>r.style.display!=='none');
+    if(rows.length===0){ toast('No rows to export'); return; }
+    const headers = Array.from(document.querySelectorAll('#tx-table thead th')).map(th=>th.textContent.trim());
+    const csv = [headers.join(',')].concat(rows.map(r=>Array.from(r.querySelectorAll('td')).map(td=>`"${td.textContent.replace(/"/g,'""')}"`).join(','))).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `transactions-${Date.now()}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // Delegated click-to-copy for device packet chips
+  document.addEventListener('click', (e)=>{
+    const target = e.target;
+    if(target.matches('.device-card .chip span')){
+      const txt = target.textContent.trim();
+      if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>toast('Copied: '+txt)).catch(()=>toast('Copy failed')); }
+    }
+  });
+
+  // Simple client-side pagination for tx table
+  window.currentPage = 1; window.pageSize = 25;
+  function renderPagination(){
+    const tbody = document.querySelector('#tx-table tbody'); if(!tbody) return;
+    const allRows = Array.from(tbody.querySelectorAll('tr')).filter(r=>r.getAttribute('data-ignore')!=='true' && r.style.display!=='none');
+    const total = allRows.length; const pages = Math.max(1, Math.ceil(total/window.pageSize));
+    if(window.currentPage>pages) window.currentPage=pages;
+    const start = (window.currentPage-1)*window.pageSize; const end = start+window.pageSize;
+    allRows.forEach((r,i)=> r.style.display = (i>=start && i<end)?'':'none');
+    // pagination controls
+    let pag = document.querySelector('.tx-pagination');
+    if(!pag){ pag = document.createElement('div'); pag.className='tx-pagination pagination'; const txCard = document.querySelector('#tx-table').closest('.card'); txCard.appendChild(pag); }
+    pag.innerHTML = '';
+    const prev = document.createElement('button'); prev.textContent='‹ Prev'; prev.disabled = window.currentPage===1;
+    const next = document.createElement('button'); next.textContent='Next ›'; next.disabled = window.currentPage===pages;
+    const info = document.createElement('span'); info.textContent = `Page ${window.currentPage} / ${pages} (${total} rows)`;
+    prev.addEventListener('click', ()=>{ if(window.currentPage>1){ window.currentPage--; renderPagination(); } });
+    next.addEventListener('click', ()=>{ if(window.currentPage<pages){ window.currentPage++; renderPagination(); } });
+    pag.appendChild(prev); pag.appendChild(info); pag.appendChild(next);
+  }
+  window.renderPagination = renderPagination;
+
+  // Post-refresh UI improvements
+  function postRefreshUI(){
+    ensureTxControls();
+    // make device chips copyable
+    document.querySelectorAll('.device-card .chip span').forEach(s=>{ s.classList.add('copyable'); s.title='Click to copy'; });
+    // reapply filter and pagination
+    const search = document.querySelector('.tx-controls input');
+    if(search && search.value) window.applyTxFilter(search.value);
+    renderPagination();
+  }
+
+  // Wrap original refresh so enhancements run after data is loaded
+  if(window.refresh){ const orig = window.refresh; window.refresh = async function(){ await orig(); try{ postRefreshUI(); }catch(e){ console.error('postRefreshUI', e);} }; }
+  else { document.addEventListener('DOMContentLoaded', postRefreshUI); }
+
+  // Wrap key action functions to show toasts on success/failure
+  ['sendPacket','gossip','flushBridges','resetMesh'].forEach(name=>{
+    if(window[name]){
+      const orig = window[name];
+      window[name] = async function(){ try{ const res = await orig(); return res; }catch(e){ toast(name+' failed'); throw e; } };
+    }
+  });
+
+  // Initial run after short delay to let original script set up
+  setTimeout(()=>{ ensureTxControls(); postRefreshUI(); }, 600);
+})();
+</script>
+</body>
+</html>
