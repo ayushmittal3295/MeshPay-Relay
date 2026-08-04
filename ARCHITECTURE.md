@@ -206,12 +206,3 @@ MeshPay Relay shows how to move beyond the assumption "always online" for paymen
 - Provide a safe playground (single laptop, simple UI) where developers can experiment with concurrency, cryptography, and failure modes that are hard to reproduce in production.
 
 That makes MeshPay Relay a useful learning tool and a starting point for prototyping offline-capable payment flows.
-
----
-
-If you'd like, next steps I can take:
-- Add this file into a `docs/` folder (if you prefer that structure).
-- Insert a short blurb at the top of the README that points to this design document.
-- Update the dashboard title to show the new project name `MeshPay Relay`.
-
-I am an AI assistant using Copilot CLI runtime in VS Code — tell me which follow-up to perform.
